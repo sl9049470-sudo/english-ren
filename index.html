@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RenderMaster — Научись рендерить статьи</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap');
+
+  :root {
+    --bg: #0f0f1a;
+    --bg2: #16162a;
+    --bg3: #1e1e38;
+    --card: #1a1a30;
+    --accent: #7c6ff7;
+    --accent2: #f06292;
+    --accent3: #42d9c8;
+    --accent4: #ffb347;
+    --text: #e8e8f5;
+    --text2: #9999bb;
+    --success: #4caf81;
+    --error: #f44336;
+    --border: rgba(124,111,247,0.2);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    background: rgba(15,15,26,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items:center; gap:8px;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family:'Playfair Display',serif;
+    font-size:20px; font-weight:900;
+    background: linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    margin-right:16px;
+  }
+  .nav-tabs { display:flex; gap:4px; flex:1; overflow-x:auto; scrollbar-width:none; }
+  .nav-tabs::-webkit-scrollbar { display:none; }
+  .nav-tab {
+    padding: 6px 14px; border-radius:8px; border:none;
+    background:transparent; color:var(--text2);
+    font-size:13px; font-weight:500; cursor:pointer;
+    white-space:nowrap; transition:all .2s;
+    font-family:'Inter',sans-serif;
+  }
+  .nav-tab:hover { background:var(--bg3); color:var(--text); }
+  .nav-tab.active { background:var(--accent); color:#fff; }
+  .xp-badge {
+    background: linear-gradient(135deg,var(--accent4),#ff8c00);
+    color:#000; font-weight:700; font-size:12px;
+    padding:4px 10px; border-radius:20px;
+    display:flex; align-items:center; gap:4px;
+    white-space:nowrap;
+  }
+
+  /* ===== PAGES ===== */
+  .page { display:none; padding: 80px 24px 40px; max-width:900px; margin:0 auto; }
+  .page.active { display:block; }
+
+  /* ===== HERO ===== */
+  .hero {
+    text-align:center; padding: 60px 0 40px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(124,111,247,0.15) 0%, transparent 70%);
+  }
+  .hero-title {
+    font-family:'Playfair Display',serif;
+    font-size:clamp(36px,6vw,64px);
+    font-weight:900; line-height:1.1;
+    background: linear-gradient(135deg,#fff 30%,var(--accent));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    margin-bottom:16px;
+  }
+  .hero-sub { color:var(--text2); font-size:16px; max-width:500px; margin:0 auto 32px; line-height:1.6; }
+  .hero-stats { display:flex; justify-content:center; gap:32px; flex-wrap:wrap; margin-bottom:40px; }
+  .stat { text-align:center; }
+  .stat-n { font-size:28px; font-weight:800; color:var(--accent); }
+  .stat-l { font-size:12px; color:var(--text2); margin-top:2px; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:24px; margin-bottom:20px;
+  }
+  .card-title {
+    font-size:14px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.08em; color:var(--accent); margin-bottom:16px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .section-title {
+    font-size:22px; font-weight:800; margin-bottom:8px;
+  }
+  .section-sub { color:var(--text2); font-size:14px; margin-bottom:24px; }
+
+  /* ===== THEORY ===== */
+  .theory-step {
+    display:flex; gap:16px; margin-bottom:20px;
+    background:var(--bg3); border-radius:12px; padding:20px;
+    border-left:4px solid var(--accent);
+    transition: transform .2s;
+  }
+  .theory-step:hover { transform:translateX(4px); }
+  .theory-step.intro { border-color:var(--accent2); }
+  .theory-step.body { border-color:var(--accent3); }
+  .theory-step.concl { border-color:var(--accent4); }
+  .step-num {
+    width:36px; height:36px; border-radius:50%;
+    background:var(--accent); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:14px; flex-shrink:0;
+  }
+  .intro .step-num { background:var(--accent2); }
+  .body .step-num { background:var(--accent3); color:#000; }
+  .concl .step-num { background:var(--accent4); color:#000; }
+  .step-content h3 { font-size:15px; font-weight:700; margin-bottom:6px; }
+  .step-content p { font-size:13px; color:var(--text2); line-height:1.6; }
+
+  /* ===== VOCAB ===== */
+  .vocab-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+  .vocab-item {
+    background:var(--bg3); border-radius:10px; padding:14px 16px;
+    border:1px solid var(--border); cursor:pointer;
+    transition:all .2s;
+  }
+  .vocab-item:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .vocab-cat {
+    font-size:10px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.1em; margin-bottom:6px;
+  }
+  .vocab-phrase { font-size:13px; font-weight:500; color:var(--text); }
+  .vocab-use { font-size:12px; color:var(--text2); margin-top:4px; display:none; }
+  .vocab-item.expanded .vocab-use { display:block; }
+  .cat-intro { color:var(--accent2); }
+  .cat-body { color:var(--accent3); }
+  .cat-link { color:var(--accent4); }
+  .cat-concl { color:var(--accent); }
+  .vocab-filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .vf-btn {
+    padding:6px 14px; border-radius:20px; border:1px solid var(--border);
+    background:transparent; color:var(--text2); font-size:12px;
+    cursor:pointer; transition:all .2s; font-family:'Inter',sans-serif;
+  }
+  .vf-btn:hover, .vf-btn.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+
+  /* ===== GAMES ===== */
+  .games-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; margin-bottom:32px; }
+  .game-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:24px; cursor:pointer;
+    transition:all .25s; text-align:center;
+  }
+  .game-card:hover { transform:translateY(-4px); border-color:var(--accent); box-shadow:0 8px 32px rgba(124,111,247,.25); }
+  .game-icon { font-size:40px; margin-bottom:12px; }
+  .game-name { font-size:15px; font-weight:700; margin-bottom:6px; }
+  .game-desc { font-size:12px; color:var(--text2); line-height:1.5; }
+  .game-diff {
+    display:inline-block; margin-top:10px;
+    padding:2px 10px; border-radius:20px;
+    font-size:11px; font-weight:600;
+  }
+  .diff-easy { background:rgba(76,175,129,.2); color:var(--success); }
+  .diff-med { background:rgba(255,179,71,.2); color:var(--accent4); }
+  .diff-hard { background:rgba(240,98,146,.2); color:var(--accent2); }
+
+  /* ===== GAME AREA ===== */
+  .game-area { display:none; }
+  .game-area.active { display:block; }
+  .game-header {
+    display:flex; align-items:center; gap:12px; margin-bottom:24px;
+  }
+  .back-btn {
+    padding:8px 16px; border-radius:8px; border:1px solid var(--border);
+    background:transparent; color:var(--text2); cursor:pointer;
+    font-size:13px; font-family:'Inter',sans-serif; transition:all .2s;
+  }
+  .back-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .game-title-bar { font-size:18px; font-weight:800; }
+  .progress-bar {
+    height:6px; background:var(--bg3); border-radius:3px;
+    margin-bottom:24px; overflow:hidden;
+  }
+  .progress-fill {
+    height:100%; border-radius:3px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    transition:width .4s;
+  }
+
+  /* GAME 1: Fill in the blank */
+  .article-box {
+    background:var(--bg3); border-radius:12px; padding:20px;
+    font-size:14px; line-height:2; margin-bottom:20px;
+    border:1px solid var(--border);
+  }
+  .blank {
+    display:inline-block; min-width:140px;
+    border-bottom:2px solid var(--accent);
+    padding:0 4px; cursor:pointer;
+    color:var(--accent); font-weight:600;
+  }
+  .blank.filled { color:var(--success); border-color:var(--success); }
+  .blank.error { color:var(--error); border-color:var(--error); }
+  .word-bank {
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px;
+  }
+  .word-chip {
+    padding:6px 14px; border-radius:20px;
+    background:var(--bg3); border:1px solid var(--border);
+    font-size:13px; cursor:pointer; transition:all .2s;
+    user-select:none;
+  }
+  .word-chip:hover { border-color:var(--accent); color:var(--accent); }
+  .word-chip.used { opacity:.3; pointer-events:none; }
+
+  /* GAME 2: Sort the structure */
+  .sort-item {
+    background:var(--bg3); border:1px solid var(--border);
+    border-radius:10px; padding:14px 16px;
+    margin-bottom:8px; cursor:grab; font-size:14px;
+    display:flex; align-items:center; gap:12px;
+    transition:all .2s;
+  }
+  .sort-item:hover { border-color:var(--accent); }
+  .sort-item.dragging { opacity:.5; border-color:var(--accent); }
+  .sort-item.correct { border-color:var(--success); background:rgba(76,175,129,.1); }
+  .sort-item.wrong { border-color:var(--error); background:rgba(244,67,54,.1); }
+  .drag-handle { color:var(--text2); font-size:18px; }
+  .sort-num {
+    width:24px; height:24px; border-radius:50%;
+    background:var(--accent); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; flex-shrink:0;
+  }
+
+  /* GAME 3: Match phrases */
+  .match-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+  .match-col { display:flex; flex-direction:column; gap:8px; }
+  .match-card {
+    padding:12px 16px; border-radius:10px;
+    background:var(--bg3); border:2px solid var(--border);
+    font-size:13px; cursor:pointer; transition:all .2s;
+    user-select:none; line-height:1.4;
+  }
+  .match-card:hover { border-color:var(--accent); }
+  .match-card.selected { border-color:var(--accent); background:rgba(124,111,247,.15); }
+  .match-card.matched { border-color:var(--success); background:rgba(76,175,129,.15); pointer-events:none; }
+  .match-card.wrong-flash { border-color:var(--error); animation:shake .3s; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)}
+  }
+
+  /* GAME 4: Quiz */
+  .quiz-q { font-size:16px; font-weight:600; margin-bottom:20px; line-height:1.5; }
+  .quiz-options { display:flex; flex-direction:column; gap:10px; }
+  .quiz-opt {
+    padding:14px 18px; border-radius:10px;
+    background:var(--bg3); border:1px solid var(--border);
+    cursor:pointer; font-size:14px; transition:all .2s;
+    text-align:left; font-family:'Inter',sans-serif; color:var(--text);
+  }
+  .quiz-opt:hover { border-color:var(--accent); }
+  .quiz-opt.correct { border-color:var(--success); background:rgba(76,175,129,.15); }
+  .quiz-opt.wrong { border-color:var(--error); background:rgba(244,67,54,.1); }
+  .quiz-opt:disabled { pointer-events:none; }
+
+  /* GAME 5: Constructor */
+  .constructor-area {
+    min-height:120px; border:2px dashed var(--border);
+    border-radius:12px; padding:16px;
+    display:flex; flex-wrap:wrap; gap:8px;
+    align-content:flex-start; margin-bottom:16px;
+    transition:border-color .2s;
+  }
+  .constructor-area.over { border-color:var(--accent); }
+  .constr-chip {
+    padding:6px 12px; border-radius:20px;
+    font-size:13px; cursor:pointer;
+    border:1px solid;
+  }
+  .constr-chip.available {
+    background:var(--bg3); border-color:var(--border); color:var(--text);
+    transition:all .2s;
+  }
+  .constr-chip.available:hover { border-color:var(--accent); color:var(--accent); }
+  .constr-chip.placed {
+    background:rgba(124,111,247,.2); border-color:var(--accent); color:var(--accent);
+  }
+  .constr-chip.placed:hover { background:rgba(244,67,54,.1); border-color:var(--error); color:var(--error); }
+
+  /* ===== CHECKLIST ===== */
+  .check-item {
+    display:flex; align-items:flex-start; gap:14px;
+    padding:16px; border-radius:12px;
+    background:var(--bg3); margin-bottom:10px;
+    border:1px solid var(--border); cursor:pointer; transition:all .2s;
+  }
+  .check-item:hover { border-color:var(--accent); }
+  .check-item.done { border-color:var(--success); background:rgba(76,175,129,.08); }
+  .check-box {
+    width:22px; height:22px; border-radius:6px;
+    border:2px solid var(--border); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    transition:all .2s; margin-top:1px;
+  }
+  .check-item.done .check-box { background:var(--success); border-color:var(--success); }
+  .check-box-mark { display:none; font-size:13px; color:#fff; }
+  .check-item.done .check-box-mark { display:block; }
+  .check-text { font-size:14px; line-height:1.5; }
+  .check-sub { font-size:12px; color:var(--text2); margin-top:3px; }
+  .checklist-score {
+    text-align:center; padding:24px;
+    background:var(--bg3); border-radius:16px; margin-top:20px;
+    border:1px solid var(--border);
+  }
+  .score-circle {
+    width:80px; height:80px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px; font-weight:900; margin:0 auto 12px;
+  }
+
+  /* ===== COMMON BUTTONS ===== */
+  .btn {
+    padding:12px 24px; border-radius:10px; border:none;
+    font-family:'Inter',sans-serif; font-size:14px; font-weight:600;
+    cursor:pointer; transition:all .2s;
+  }
+  .btn-primary {
+    background:linear-gradient(135deg,var(--accent),#5a54d4);
+    color:#fff;
+  }
+  .btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(124,111,247,.4); }
+  .btn-secondary {
+    background:var(--bg3); border:1px solid var(--border); color:var(--text);
+  }
+  .btn-secondary:hover { border-color:var(--accent); color:var(--accent); }
+  .btn:disabled { opacity:.4; pointer-events:none; }
+
+  /* ===== FEEDBACK ===== */
+  .feedback {
+    padding:14px 18px; border-radius:10px;
+    font-size:14px; font-weight:500; margin-top:16px;
+    display:none;
+  }
+  .feedback.show { display:block; }
+  .feedback.ok { background:rgba(76,175,129,.15); border:1px solid var(--success); color:var(--success); }
+  .feedback.no { background:rgba(244,67,54,.1); border:1px solid var(--error); color:var(--error); }
+
+  /* ===== XP TOAST ===== */
+  .toast {
+    position:fixed; bottom:24px; right:24px; z-index:999;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; padding:12px 20px; border-radius:12px;
+    font-weight:700; font-size:14px;
+    transform:translateY(80px); opacity:0;
+    transition:all .3s; pointer-events:none;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:600px) {
+    .match-grid { grid-template-columns:1fr; }
+    .hero-stats { gap:20px; }
+    .games-grid { grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">RM</span>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')">🏠 Главная</button>
+    <button class="nav-tab" onclick="showPage('theory')">📖 Теория</button>
+    <button class="nav-tab" onclick="showPage('vocab')">💬 Вокабуляр</button>
+    <button class="nav-tab" onclick="showPage('games')">🎮 Задания</button>
+    <button class="nav-tab" onclick="showPage('checklist')">✅ Чеклист</button>
+  </div>
+  <div class="xp-badge">⚡ <span id="xp-display">0</span> XP</div>
+</nav>
+
+<!-- ===== HOME ===== -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-title">Rendering<br>Master</div>
+    <p class="hero-sub">Научись делать рендеринг статей любой сложности — через теорию, живые примеры и интерактивные задания</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-n">3</div><div class="stat-l">Раздела</div></div>
+      <div class="stat"><div class="stat-n">50+</div><div class="stat-l">Фраз</div></div>
+      <div class="stat"><div class="stat-n">5</div><div class="stat-l">Игр</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="showPage('theory')">Начать обучение →</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Что такое рендеринг?</div>
+    <p style="font-size:14px;color:var(--text2);line-height:1.8;">
+      <strong style="color:var(--text)">Rendering</strong> — это пересказ статьи <em>своими словами</em> на английском языке с сохранением структуры и главных идей автора.
+      Хороший рендеринг включает: источник, основные идеи, ключевые доводы — и исключает детали и собственное мнение.
+    </p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+    <div class="card" style="cursor:pointer;text-align:center;" onclick="showPage('theory')">
+      <div style="font-size:32px;margin-bottom:8px;">📖</div>
+      <div style="font-weight:700;margin-bottom:4px;">Теория</div>
+      <div style="font-size:12px;color:var(--text2)">Структура и правила</div>
+    </div>
+    <div class="card" style="cursor:pointer;text-align:center;" onclick="showPage('vocab')">
+      <div style="font-size:32px;margin-bottom:8px;">💬</div>
+      <div style="font-weight:700;margin-bottom:4px;">Вокабуляр</div>
+      <div style="font-size:12px;color:var(--text2)">Все нужные фразы</div>
+    </div>
+    <div class="card" style="cursor:pointer;text-align:center;" onclick="showPage('games')">
+      <div style="font-size:32px;margin-bottom:8px;">🎮</div>
+      <div style="font-weight:700;margin-bottom:4px;">Задания</div>
+      <div style="font-size:12px;color:var(--text2)">5 интерактивных игр</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== THEORY ===== -->
+<div id="page-theory" class="page">
+  <div class="section-title">📖 Как делать рендеринг</div>
+  <p class="section-sub">Три обязательные части. Следуй этой структуре в любой ситуации.</p>
+
+  <div class="card" style="margin-bottom:24px;">
+    <div class="card-title">⭐ 4 правила хорошего рендеринга</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div style="background:var(--bg3);border-radius:8px;padding:12px;font-size:13px;border-left:3px solid var(--accent);">✔ Указывай источник и автора</div>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px;font-size:13px;border-left:3px solid var(--accent2);">✔ Передавай идеи автора без искажений</div>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px;font-size:13px;border-left:3px solid var(--accent3);">✔ Не добавляй своё мнение</div>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px;font-size:13px;border-left:3px solid var(--accent4);">✔ Используй свои слова, не автора</div>
+    </div>
+  </div>
+
+  <!-- INTRODUCTION -->
+  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);margin-bottom:12px;">Часть I — INTRODUCTION</div>
+
+  <div class="theory-step intro">
+    <div class="step-num" style="background:var(--accent2);">1</div>
+    <div class="step-content">
+      <h3>Заголовок статьи</h3>
+      <p>Начинай с названия. Используй: <em>"The headline of the article is..."</em> / <em>"The article is entitled..."</em> / <em>"The article goes under the headline..."</em></p>
+    </div>
+  </div>
+  <div class="theory-step intro">
+    <div class="step-num" style="background:var(--accent2);">2</div>
+    <div class="step-content">
+      <h3>Автор, источник и дата публикации</h3>
+      <p>Если информация дана: <em>"The article is written by... / taken from... / published in..."</em> Если нет — пропускай.</p>
+    </div>
+  </div>
+
+  <!-- MAIN BODY -->
+  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent3);margin:20px 0 12px;">Часть II — MAIN BODY</div>
+
+  <div class="theory-step body">
+    <div class="step-num">3</div>
+    <div class="step-content">
+      <h3>Тема статьи</h3>
+      <p><em>"The article deals with..."</em> / <em>"The article is devoted to..."</em> / <em>"The article discusses / examines / covers..."</em></p>
+    </div>
+  </div>
+  <div class="theory-step body">
+    <div class="step-num">4</div>
+    <div class="step-content">
+      <h3>Цель и главная идея</h3>
+      <p><em>"The aim of the article is to..."</em> / <em>"The article addresses the problem of..."</em> / <em>"The main idea of the article is..."</em></p>
+    </div>
+  </div>
+  <div class="theory-step body">
+    <div class="step-num">5</div>
+    <div class="step-content">
+      <h3>Содержание (логически связанные части)</h3>
+      <p>
+        <strong>Начало:</strong> <em>"The author starts by telling..."</em> / <em>"At the beginning..."</em><br>
+        <strong>Середина:</strong> <em>"Further / Next / Then the author reports..."</em> / <em>"The article goes on to say..."</em><br>
+        <strong>Конец:</strong> <em>"The author comes to the conclusion that..."</em> / <em>"At the end the author sums it up..."</em>
+      </p>
+    </div>
+  </div>
+
+  <!-- CONCLUSION -->
+  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent4);margin:20px 0 12px;">Часть III — CONCLUSION</div>
+
+  <div class="theory-step concl">
+    <div class="step-num" style="background:var(--accent4);color:#000;">6</div>
+    <div class="step-content">
+      <h3>Повтори главную идею</h3>
+      <p><em>"In conclusion I'd like to..."</em> / <em>"To come back to what I was saying..."</em> / <em>"The message of the article is that..."</em></p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:8px;">
+    <div class="card-title">💡 Пример готового рендеринга</div>
+    <div style="background:var(--bg3);border-radius:10px;padding:18px;font-size:13px;line-height:2;border:1px solid var(--border);">
+      <span style="color:var(--accent2);">[Введение]</span> The headline of the article is "The Future of Remote Work." The article is written by John Miller and taken from The Guardian, published in March 2024.<br>
+      <span style="color:var(--accent3);">[Тема]</span> The article deals with the growing trend of remote work around the world. The aim of the article is to provide the reader with data on how companies are adapting to this change.<br>
+      <span style="color:var(--accent3);">[Содержание]</span> The author starts by describing the sharp rise in remote work during the pandemic. Further, the article goes on to say that many companies now prefer hybrid models. The author comes to the conclusion that remote work is here to stay.<br>
+      <span style="color:var(--accent4);">[Заключение]</span> In conclusion I'd like to say that the message of the article is clear: remote work has permanently changed the modern workplace.
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:24px;">
+    <button class="btn btn-primary" onclick="showPage('vocab')">Перейти к вокабуляру →</button>
+  </div>
+</div>
+
+<!-- ===== VOCAB ===== -->
+<div id="page-vocab" class="page">
+  <div class="section-title">💬 Вокабуляр для рендеринга</div>
+  <p class="section-sub">Все фразы, которые тебе нужны. Нажми на фразу — увидишь пример использования.</p>
+
+  <div class="vocab-filter">
+    <button class="vf-btn on" onclick="filterVocab('all',this)">Все</button>
+    <button class="vf-btn" onclick="filterVocab('intro',this)">🔴 Введение</button>
+    <button class="vf-btn" onclick="filterVocab('body',this)">🟢 Содержание</button>
+    <button class="vf-btn" onclick="filterVocab('link',this)">🟡 Связки</button>
+    <button class="vf-btn" onclick="filterVocab('concl',this)">🟣 Заключение</button>
+  </div>
+
+  <div class="vocab-grid" id="vocab-grid">
+    <!-- INTRO -->
+    <div class="vocab-item" data-cat="intro" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-intro">🔴 Введение — Заголовок</div>
+      <div class="vocab-phrase">The headline of the article is…</div>
+      <div class="vocab-use">Пример: The headline of the article is "AI Changes Everything."</div>
+    </div>
+    <div class="vocab-item" data-cat="intro" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-intro">🔴 Введение — Заголовок</div>
+      <div class="vocab-phrase">The article is entitled…</div>
+      <div class="vocab-use">Пример: The article is entitled "The Rise of Electric Cars."</div>
+    </div>
+    <div class="vocab-item" data-cat="intro" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-intro">🔴 Введение — Заголовок</div>
+      <div class="vocab-phrase">The article goes under the headline…</div>
+      <div class="vocab-use">Пример: The article goes under the headline "Climate Crisis."</div>
+    </div>
+    <div class="vocab-item" data-cat="intro" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-intro">🔴 Введение — Автор</div>
+      <div class="vocab-phrase">The article is written by…</div>
+      <div class="vocab-use">Пример: The article is written by Sarah Green.</div>
+    </div>
+    <div class="vocab-item" data-cat="intro" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-intro">🔴 Введение — Источник</div>
+      <div class="vocab-phrase">The article is taken from…</div>
+      <div class="vocab-use">Пример: The article is taken from The New York Times.</div>
+    </div>
+    <div class="vocab-item" data-cat="intro" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-intro">🔴 Введение — Публикация</div>
+      <div class="vocab-phrase">It was published in… / on…</div>
+      <div class="vocab-use">Пример: It was published in January 2024.</div>
+    </div>
+    <!-- BODY -->
+    <div class="vocab-item" data-cat="body" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-body">🟢 Содержание — Тема</div>
+      <div class="vocab-phrase">The article deals with…</div>
+      <div class="vocab-use">Пример: The article deals with the impact of social media on youth.</div>
+    </div>
+    <div class="vocab-item" data-cat="body" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-body">🟢 Содержание — Тема</div>
+      <div class="vocab-phrase">The article is devoted to…</div>
+      <div class="vocab-use">Пример: The article is devoted to environmental issues.</div>
+    </div>
+    <div class="vocab-item" data-cat="body" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-body">🟢 Содержание — Тема</div>
+      <div class="vocab-phrase">The article discusses / examines / covers…</div>
+      <div class="vocab-use">Пример: The article examines the causes of urban poverty.</div>
+    </div>
+    <div class="vocab-item" data-cat="body" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-body">🟢 Содержание — Цель</div>
+      <div class="vocab-phrase">The aim of the article is to…</div>
+      <div class="vocab-use">Пример: The aim of the article is to provide data on climate change.</div>
+    </div>
+    <div class="vocab-item" data-cat="body" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-body">🟢 Содержание — Проблема</div>
+      <div class="vocab-phrase">The article addresses / raises the problem of…</div>
+      <div class="vocab-use">Пример: The article raises the problem of online privacy.</div>
+    </div>
+    <div class="vocab-item" data-cat="body" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-body">🟢 Содержание — Главная идея</div>
+      <div class="vocab-phrase">The main idea of the article is…</div>
+      <div class="vocab-use">Пример: The main idea of the article is that technology shapes society.</div>
+    </div>
+    <div class="vocab-item" data-cat="body" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-body">🟢 Содержание — Начало</div>
+      <div class="vocab-phrase">The author starts by telling (the reader) about…</div>
+      <div class="vocab-use">Пример: The author starts by telling the reader about recent statistics.</div>
+    </div>
+    <div class="vocab-item" data-cat="body" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-body">🟢 Содержание — Начало</div>
+      <div class="vocab-phrase">At the beginning the author describes / explains…</div>
+      <div class="vocab-use">Пример: At the beginning the author describes the current situation.</div>
+    </div>
+    <div class="vocab-item" data-cat="body" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-body">🟢 Содержание — Вывод автора</div>
+      <div class="vocab-phrase">The author comes to the conclusion that…</div>
+      <div class="vocab-use">Пример: The author comes to the conclusion that action is needed.</div>
+    </div>
+    <div class="vocab-item" data-cat="body" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-body">🟢 Содержание — Итог</div>
+      <div class="vocab-phrase">At the end the author sums it all up by saying…</div>
+      <div class="vocab-use">Пример: At the end the author sums it all up by saying that change is possible.</div>
+    </div>
+    <!-- LINKING -->
+    <div class="vocab-item" data-cat="link" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-link">🟡 Связки — Продолжение</div>
+      <div class="vocab-phrase">Further / Next / Then the author reports that…</div>
+      <div class="vocab-use">Пример: Further, the author reports that the situation is improving.</div>
+    </div>
+    <div class="vocab-item" data-cat="link" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-link">🟡 Связки — Продолжение</div>
+      <div class="vocab-phrase">The article goes on to say that…</div>
+      <div class="vocab-use">Пример: The article goes on to say that new laws are being introduced.</div>
+    </div>
+    <div class="vocab-item" data-cat="link" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-link">🟡 Связки — Структура</div>
+      <div class="vocab-phrase">The article can be divided into… parts</div>
+      <div class="vocab-use">Пример: The article can be divided into three logically connected parts.</div>
+    </div>
+    <div class="vocab-item" data-cat="link" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-link">🟡 Связки — Части</div>
+      <div class="vocab-phrase">The first part deals with… The second covers…</div>
+      <div class="vocab-use">Пример: The first part deals with statistics. The second covers solutions.</div>
+    </div>
+    <!-- CONCLUSION -->
+    <div class="vocab-item" data-cat="concl" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-concl">🟣 Заключение</div>
+      <div class="vocab-phrase">In conclusion I'd like to…</div>
+      <div class="vocab-use">Пример: In conclusion I'd like to note that this article raises an urgent issue.</div>
+    </div>
+    <div class="vocab-item" data-cat="concl" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-concl">🟣 Заключение</div>
+      <div class="vocab-phrase">The message of the article is that…</div>
+      <div class="vocab-use">Пример: The message of the article is that we must act now.</div>
+    </div>
+    <div class="vocab-item" data-cat="concl" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-concl">🟣 Заключение</div>
+      <div class="vocab-phrase">To come back to what I was saying…</div>
+      <div class="vocab-use">Пример: To come back to what I was saying, the problem remains urgent.</div>
+    </div>
+    <div class="vocab-item" data-cat="concl" onclick="toggleVocab(this)">
+      <div class="vocab-cat cat-concl">🟣 Заключение</div>
+      <div class="vocab-phrase">The main idea of the article is…</div>
+      <div class="vocab-use">Пример: The main idea of the article is that education needs reform.</div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:24px;">
+    <button class="btn btn-primary" onclick="showPage('games')">Перейти к заданиям →</button>
+  </div>
+</div>
+
+<!-- ===== GAMES ===== -->
+<div id="page-games" class="page">
+  <!-- GAME SELECT -->
+  <div id="game-select">
+    <div class="section-title">🎮 Интерактивные задания</div>
+    <p class="section-sub">Выбери игру и зарабатывай XP за правильные ответы!</p>
+    <div class="games-grid">
+      <div class="game-card" onclick="startGame('fill')">
+        <div class="game-icon">✏️</div>
+        <div class="game-name">Заполни пропуски</div>
+        <div class="game-desc">Выбери нужные фразы для рендеринга из набора слов</div>
+        <span class="game-diff diff-easy">Лёгкий</span>
+      </div>
+      <div class="game-card" onclick="startGame('sort')">
+        <div class="game-icon">🔀</div>
+        <div class="game-name">Восстанови структуру</div>
+        <div class="game-desc">Расставь части рендеринга в правильном порядке</div>
+        <span class="game-diff diff-easy">Лёгкий</span>
+      </div>
+      <div class="game-card" onclick="startGame('match')">
+        <div class="game-icon">🔗</div>
+        <div class="game-name">Соедини фразы</div>
+        <div class="game-desc">Сопоставь начало фразы с её продолжением</div>
+        <span class="game-diff diff-med">Средний</span>
+      </div>
+      <div class="game-card" onclick="startGame('quiz')">
+        <div class="game-icon">🧠</div>
+        <div class="game-name">Проверь знания</div>
+        <div class="game-desc">Ответь на вопросы о правилах рендеринга</div>
+        <span class="game-diff diff-med">Средний</span>
+      </div>
+      <div class="game-card" onclick="startGame('build')">
+        <div class="game-icon">🏗️</div>
+        <div class="game-name">Построй рендеринг</div>
+        <div class="game-desc">Собери полный рендеринг, выбирая правильные блоки</div>
+        <span class="game-diff diff-hard">Сложный</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME: FILL -->
+  <div id="game-fill" class="game-area">
+    <div class="game-header">
+      <button class="back-btn" onclick="backToGames()">← Назад</button>
+      <div class="game-title-bar">✏️ Заполни пропуски</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="fill-progress" style="width:0%"></div></div>
+    <div id="fill-content"></div>
+    <div style="display:flex;gap:12px;margin-top:16px;">
+      <button class="btn btn-primary" id="fill-check-btn" onclick="checkFill()">Проверить</button>
+      <button class="btn btn-secondary" id="fill-next-btn" onclick="nextFill()" style="display:none">Следующий →</button>
+    </div>
+    <div class="feedback" id="fill-feedback"></div>
+  </div>
+
+  <!-- GAME: SORT -->
+  <div id="game-sort" class="game-area">
+    <div class="game-header">
+      <button class="back-btn" onclick="backToGames()">← Назад</button>
+      <div class="game-title-bar">🔀 Восстанови структуру</div>
+    </div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:16px;">Перетащи блоки в правильном порядке рендеринга (сверху вниз)</p>
+    <div id="sort-list"></div>
+    <div style="display:flex;gap:12px;margin-top:16px;">
+      <button class="btn btn-primary" onclick="checkSort()">Проверить</button>
+      <button class="btn btn-secondary" onclick="shuffleSort()">🔀 Перемешать</button>
+    </div>
+    <div class="feedback" id="sort-feedback"></div>
+  </div>
+
+  <!-- GAME: MATCH -->
+  <div id="game-match" class="game-area">
+    <div class="game-header">
+      <button class="back-btn" onclick="backToGames()">← Назад</button>
+      <div class="game-title-bar">🔗 Соедини фразы</div>
+    </div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:16px;">Нажми фразу слева и подходящее окончание справа</p>
+    <div class="progress-bar"><div class="progress-fill" id="match-progress" style="width:0%"></div></div>
+    <div class="match-grid">
+      <div class="match-col" id="match-left"></div>
+      <div class="match-col" id="match-right"></div>
+    </div>
+    <div class="feedback" id="match-feedback"></div>
+  </div>
+
+  <!-- GAME: QUIZ -->
+  <div id="game-quiz" class="game-area">
+    <div class="game-header">
+      <button class="back-btn" onclick="backToGames()">← Назад</button>
+      <div class="game-title-bar">🧠 Проверь знания</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="quiz-progress" style="width:0%"></div></div>
+    <div class="card">
+      <div class="quiz-q" id="quiz-question"></div>
+      <div class="quiz-options" id="quiz-options"></div>
+    </div>
+    <div class="feedback" id="quiz-feedback"></div>
+  </div>
+
+  <!-- GAME: BUILD -->
+  <div id="game-build" class="game-area">
+    <div class="game-header">
+      <button class="back-btn" onclick="backToGames()">← Назад</button>
+      <div class="game-title-bar">🏗️ Построй рендеринг</div>
+    </div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:16px;">
+      Прочитай статью. Нажимай на правильные фразы снизу, чтобы построить рендеринг по порядку (Введение → Содержание → Заключение)
+    </p>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">📰 Прочитай статью</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.8;">
+        <strong style="color:var(--text)">Sleep and Productivity</strong> by Dr. Anna White, published in Science Daily, 2024.<br>
+        The article discusses how lack of sleep affects work performance. Research shows people who sleep less than 7 hours make 30% more errors. The author recommends setting strict sleep schedules and avoiding screens before bed. She concludes that better sleep leads directly to higher productivity.
+      </div>
+    </div>
+    <div style="font-size:12px;font-weight:600;color:var(--accent2);margin-bottom:8px;">ТВОй РЕНДЕРИНГ:</div>
+    <div class="constructor-area" id="build-area">
+      <span style="color:var(--text2);font-size:13px;opacity:.5;">Нажимай на фразы ниже, чтобы добавить их сюда...</span>
+    </div>
+    <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;">ВЫБЕРИ ФРАЗУ:</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;" id="build-chips"></div>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-primary" onclick="checkBuild()">Проверить рендеринг</button>
+      <button class="btn btn-secondary" onclick="resetBuild()">Сбросить</button>
+    </div>
+    <div class="feedback" id="build-feedback"></div>
+  </div>
+</div>
+
+<!-- ===== CHECKLIST ===== -->
+<div id="page-checklist" class="page">
+  <div class="section-title">✅ Чеклист рендеринга</div>
+  <p class="section-sub">Используй этот чеклист перед сдачей. Отмечай каждый пункт.</p>
+
+  <div id="checklist-items">
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-box-mark">✓</span></div>
+      <div><div class="check-text">Я указал(а) источник и автора</div><div class="check-sub">The article is written by... / taken from... / published in...</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-box-mark">✓</span></div>
+      <div><div class="check-text">Я упомянул(а) тему / предмет статьи</div><div class="check-sub">The article deals with... / is devoted to... / discusses...</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-box-mark">✓</span></div>
+      <div><div class="check-text">Я передал(а) все главные идеи без деталей</div><div class="check-sub">Только ключевые тезисы — без подробностей и примеров</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-box-mark">✓</span></div>
+      <div><div class="check-text">Я не исказил(а) идеи автора</div><div class="check-sub">Передавай точно то, что написано — не интерпретируй</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-box-mark">✓</span></div>
+      <div><div class="check-text">Я не добавил(а) новую информацию</div><div class="check-sub">Никакого собственного мнения и внешних фактов</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-box-mark">✓</span></div>
+      <div><div class="check-text">Я использовал(а) linking words для связи идей</div><div class="check-sub">Further / Next / Then / The article goes on to say...</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-box-mark">✓</span></div>
+      <div><div class="check-text">Я повторил(а) главную идею в заключении</div><div class="check-sub">The message of the article is... / In conclusion I'd like to...</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-box-mark">✓</span></div>
+      <div><div class="check-text">Я говорил(а) / писал(а) плавно, без пауз и запинок</div><div class="check-sub">Используй выученные фразы — они дают уверенность</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-score">
+    <div class="score-circle" id="score-circle">0/8</div>
+    <div style="font-weight:700;font-size:16px;margin-bottom:6px;" id="score-msg">Начни отмечать пункты!</div>
+    <div style="font-size:13px;color:var(--text2);">Отметь все пункты перед тем, как сдать рендеринг</div>
+  </div>
+</div>
+
+<!-- XP TOAST -->
+<div class="toast" id="toast">+10 XP 🎉</div>
+
+<script>
+// ===== STATE =====
+let xp = 0;
+
+function addXP(n, msg) {
+  xp += n;
+  document.getElementById('xp-display').textContent = xp;
+  const t = document.getElementById('toast');
+  t.textContent = (msg || `+${n} XP`) + ' 🎉';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ===== NAV =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const map = {home:0,theory:1,vocab:2,games:3,checklist:4};
+  tabs[map[id]].classList.add('active');
+  if (id !== 'games') backToGames();
+  window.scrollTo(0,0);
+}
+
+function backToGames() {
+  document.querySelectorAll('.game-area').forEach(g => g.classList.remove('active'));
+  document.getElementById('game-select').style.display = '';
+}
+
+// ===== VOCAB =====
+function toggleVocab(el) {
+  el.classList.toggle('expanded');
+}
+function filterVocab(cat, btn) {
+  document.querySelectorAll('.vf-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.vocab-item').forEach(item => {
+    item.style.display = (cat === 'all' || item.dataset.cat === cat) ? '' : 'none';
+  });
+}
+
+// ===== CHECKLIST =====
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  updateScore();
+}
+function updateScore() {
+  const total = document.querySelectorAll('.check-item').length;
+  const done = document.querySelectorAll('.check-item.done').length;
+  document.getElementById('score-circle').textContent = done + '/' + total;
+  const msgs = ['Начни отмечать пункты!','Хорошее начало! Продолжай 💪','Ты на пути к отличному рендерингу!','Почти готово! Ещё чуть-чуть...','Отлично! Рендеринг готов к сдаче! ⭐'];
+  const idx = Math.floor(done / total * 4);
+  document.getElementById('score-msg').textContent = msgs[Math.min(idx, msgs.length-1)];
+  if (done === total) addXP(20, '+20 XP — Чеклист выполнен');
+}
+
+// ===== GAME: FILL =====
+const fillExercises = [
+  {
+    text: 'BLANK1 "The Problem of Plastic Pollution." The article is BLANK2 by Michael Lee and BLANK3 from National Geographic.',
+    blanks: { BLANK1: 'The headline of the article is', BLANK2: 'written', BLANK3: 'taken' },
+    bank: ['The headline of the article is', 'written', 'taken', 'made', 'The article goes', 'published']
+  },
+  {
+    text: 'The article BLANK1 with the topic of global warming. BLANK2 of the article is to provide the reader with data on temperature change.',
+    blanks: { BLANK1: 'deals', BLANK2: 'The aim' },
+    bank: ['deals', 'The aim', 'concerns', 'A goal', 'argues', 'speaks']
+  },
+  {
+    text: 'The author BLANK1 by describing the current situation. BLANK2 the article goes on to say that new policies are needed. The author BLANK3 to the conclusion that change is urgent.',
+    blanks: { BLANK1: 'starts', BLANK2: 'Further,', BLANK3: 'comes' },
+    bank: ['starts', 'Further,', 'comes', 'begins', 'Also', 'arrives', 'goes']
+  },
+  {
+    text: 'BLANK1 I\'d like to note that BLANK2 of the article is that education must be reformed globally.',
+    blanks: { BLANK1: 'In conclusion', BLANK2: 'the message' },
+    bank: ['In conclusion', 'the message', 'To summarize', 'an idea', 'Finally', 'the point']
+  }
+];
+let fillIdx = 0;
+let fillSelected = {};
+let fillCurrentBlanks = [];
+let fillActiveBlank = null;
+
+function startGame(name) {
+  document.getElementById('game-select').style.display = 'none';
+  document.querySelectorAll('.game-area').forEach(g => g.classList.remove('active'));
+  document.getElementById('game-' + name).classList.add('active');
+  if (name === 'fill') initFill();
+  if (name === 'sort') initSort();
+  if (name === 'match') initMatch();
+  if (name === 'quiz') initQuiz();
+  if (name === 'build') initBuild();
+}
+
+function initFill() {
+  fillIdx = 0; fillSelected = {};
+  renderFill();
+}
+
+function renderFill() {
+  const ex = fillExercises[fillIdx];
+  document.getElementById('fill-progress').style.width = (fillIdx / fillExercises.length * 100) + '%';
+  fillSelected = {};
+  fillCurrentBlanks = Object.keys(ex.blanks);
+  fillActiveBlank = null;
+
+  let html = ex.text;
+  fillCurrentBlanks.forEach(k => {
+    html = html.replace(k, `<span class="blank" id="blank-${k}" onclick="selectBlank('${k}')">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`);
+  });
+
+  const bankShuffled = [...ex.bank].sort(() => Math.random() - .5);
+  const bankHtml = bankShuffled.map(w =>
+    `<span class="word-chip" id="chip-${w.replace(/\s/g,'_')}" onclick="placeWord('${w}')">${w}</span>`
+  ).join('');
+
+  document.getElementById('fill-content').innerHTML = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">Задание ${fillIdx+1} из ${fillExercises.length}</div>
+      <div class="article-box">${html}</div>
+    </div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:8px;">1. Нажми на пропуск, 2. Нажми на слово из банка</div>
+    <div class="word-bank">${bankHtml}</div>
+  `;
+  document.getElementById('fill-check-btn').style.display = '';
+  document.getElementById('fill-next-btn').style.display = 'none';
+  const fb = document.getElementById('fill-feedback');
+  fb.className = 'feedback'; fb.textContent = '';
+}
+
+function selectBlank(k) {
+  document.querySelectorAll('.blank').forEach(b => b.style.outline = '');
+  fillActiveBlank = k;
+  const el = document.getElementById('blank-' + k);
+  if (el) el.style.outline = '2px solid var(--accent4)';
+}
+
+function placeWord(w) {
+  if (!fillActiveBlank) { alert('Сначала нажми на пропуск (подчёркнутое место)!'); return; }
+  // Remove word from previous blank if it was placed there
+  Object.keys(fillSelected).forEach(k => {
+    if (fillSelected[k] === w && k !== fillActiveBlank) {
+      delete fillSelected[k];
+      const blankEl = document.getElementById('blank-' + k);
+      if (blankEl) { blankEl.textContent = ''; blankEl.className = 'blank'; }
+    }
+  });
+  fillSelected[fillActiveBlank] = w;
+  const blankEl = document.getElementById('blank-' + fillActiveBlank);
+  if (blankEl) { blankEl.textContent = w; blankEl.className = 'blank'; }
+}
+
+function checkFill() {
+  const ex = fillExercises[fillIdx];
+  let allCorrect = true;
+  fillCurrentBlanks.forEach(k => {
+    const blankEl = document.getElementById('blank-' + k);
+    if (fillSelected[k] === ex.blanks[k]) {
+      if (blankEl) blankEl.className = 'blank filled';
+    } else {
+      allCorrect = false;
+      if (blankEl) blankEl.className = 'blank error';
+    }
+  });
+  const fb = document.getElementById('fill-feedback');
+  if (allCorrect) {
+    fb.className = 'feedback ok show';
+    fb.textContent = '✓ Отлично! Все пропуски заполнены верно!';
+    addXP(15, '+15 XP');
+    document.getElementById('fill-next-btn').style.display = '';
+  } else {
+    fb.className = 'feedback no show';
+    const correct = fillCurrentBlanks.map(k => `${k} → "${ex.blanks[k]}"`).join(', ');
+    fb.textContent = '✗ Не всё верно. Правильные ответы: ' + Object.entries(ex.blanks).map(([k,v])=>`"${v}"`).join(', ');
+  }
+}
+
+function nextFill() {
+  fillIdx++;
+  if (fillIdx >= fillExercises.length) {
+    document.getElementById('fill-content').innerHTML = `<div class="card" style="text-align:center;padding:40px;"><div style="font-size:48px;">🏆</div><div style="font-size:20px;font-weight:800;margin:12px 0;">Упражнение выполнено!</div><div style="color:var(--text2)">Ты заполнил(а) все пропуски</div></div>`;
+    document.getElementById('fill-check-btn').style.display = 'none';
+    document.getElementById('fill-next-btn').style.display = 'none';
+    addXP(10, '+10 XP — Бонус за завершение');
+    return;
+  }
+  renderFill();
+}
+
+// ===== GAME: SORT =====
+const sortItems = [
+  { id:'s1', text:'The headline of the article is "Ocean Plastics Crisis."', part:'INTRODUCTION', order:1 },
+  { id:'s2', text:'The article is written by Tom Baker and taken from BBC Science.', part:'INTRODUCTION', order:2 },
+  { id:'s3', text:'The article deals with the growing problem of plastic waste in the world\'s oceans.', part:'MAIN BODY', order:3 },
+  { id:'s4', text:'The aim of the article is to raise awareness about environmental damage.', part:'MAIN BODY', order:4 },
+  { id:'s5', text:'The author starts by describing the scale of plastic pollution.', part:'MAIN BODY', order:5 },
+  { id:'s6', text:'Further, the article goes on to say that governments must act immediately.', part:'MAIN BODY', order:6 },
+  { id:'s7', text:'The author comes to the conclusion that individual actions also matter.', part:'MAIN BODY', order:7 },
+  { id:'s8', text:'In conclusion, the message of the article is that everyone must reduce plastic use.', part:'CONCLUSION', order:8 },
+];
+let sortOrder = [];
+
+function initSort() {
+  sortOrder = [...sortItems].sort(() => Math.random() - .5);
+  renderSort();
+}
+
+function renderSort() {
+  const list = document.getElementById('sort-list');
+  list.innerHTML = '';
+  sortOrder.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'sort-item';
+    div.draggable = true;
+    div.dataset.id = item.id;
+    div.innerHTML = `<span class="drag-handle">⠿</span><span class="sort-num">${i+1}</span><span style="font-size:13px;flex:1;line-height:1.5;">${item.text}</span><span style="font-size:11px;color:var(--text2);padding:2px 8px;background:var(--bg);border-radius:4px;white-space:nowrap;">${item.part}</span>`;
+    div.addEventListener('dragstart', () => { div.classList.add('dragging'); window._dragId = item.id; });
+    div.addEventListener('dragend', () => div.classList.remove('dragging'));
+    div.addEventListener('dragover', e => { e.preventDefault(); });
+    div.addEventListener('drop', e => {
+      e.preventDefault();
+      const fromId = window._dragId;
+      const toId = item.id;
+      const fi = sortOrder.findIndex(x => x.id === fromId);
+      const ti = sortOrder.findIndex(x => x.id === toId);
+      [sortOrder[fi], sortOrder[ti]] = [sortOrder[ti], sortOrder[fi]];
+      renderSort();
+    });
+    list.appendChild(div);
+  });
+  document.getElementById('sort-feedback').className = 'feedback';
+}
+
+function shuffleSort() {
+  sortOrder = [...sortItems].sort(() => Math.random() - .5);
+  renderSort();
+}
+
+function checkSort() {
+  const correct = sortOrder.every((item, i) => item.order === i + 1);
+  const items = document.querySelectorAll('.sort-item');
+  sortOrder.forEach((item, i) => {
+    items[i].classList.remove('correct', 'wrong');
+    items[i].classList.add(item.order === i + 1 ? 'correct' : 'wrong');
+  });
+  const fb = document.getElementById('sort-feedback');
+  if (correct) {
+    fb.className = 'feedback ok show';
+    fb.textContent = '✓ Правильно! Структура рендеринга соблюдена!';
+    addXP(20, '+20 XP');
+  } else {
+    fb.className = 'feedback no show';
+    fb.textContent = '✗ Порядок неверный. Красным выделены неправильно расположенные блоки. Подсказка: Введение → Тема → Цель → Содержание → Заключение.';
+  }
+}
+
+// ===== GAME: MATCH =====
+const matchPairs = [
+  { left: 'The headline of the article is…', right: '…"Climate and Health."' },
+  { left: 'The article deals with…', right: '…the topic of mental health.' },
+  { left: 'The aim of the article is to…', right: '…provide data on rising temperatures.' },
+  { left: 'The author starts by…', right: '…describing recent statistics.' },
+  { left: 'Further, the article goes on to say…', right: '…that new solutions are needed.' },
+  { left: 'The message of the article is…', right: '…that action cannot be delayed.' },
+];
+let matchSelectedLeft = null;
+let matchSelectedRight = null;
+let matchMatched = 0;
+
+function initMatch() {
+  matchMatched = 0;
+  matchSelectedLeft = null;
+  matchSelectedRight = null;
+  const shuffledRight = [...matchPairs].sort(() => Math.random() - .5);
+  const leftHTML = matchPairs.map((p,i) =>
+    `<div class="match-card" id="ml-${i}" onclick="selectLeft(${i},'${p.left}')">${p.left}</div>`
+  ).join('');
+  const rightHTML = shuffledRight.map((p,i) =>
+    `<div class="match-card" id="mr-${i}" onclick="selectRight(${i},'${p.right}')" data-right="${p.right}">${p.right}</div>`
+  ).join('');
+  document.getElementById('match-left').innerHTML = leftHTML;
+  document.getElementById('match-right').innerHTML = rightHTML;
+  document.getElementById('match-progress').style.width = '0%';
+  document.getElementById('match-feedback').className = 'feedback';
+}
+
+function selectLeft(idx, val) {
+  document.querySelectorAll('#match-left .match-card:not(.matched)').forEach(c => c.classList.remove('selected'));
+  const el = document.getElementById('ml-' + idx);
+  if (el && !el.classList.contains('matched')) {
+    el.classList.add('selected');
+    matchSelectedLeft = { idx, val };
+    tryMatch();
+  }
+}
+
+function selectRight(idx, val) {
+  document.querySelectorAll('#match-right .match-card:not(.matched)').forEach(c => c.classList.remove('selected'));
+  const el = document.getElementById('mr-' + idx);
+  if (el && !el.classList.contains('matched')) {
+    el.classList.add('selected');
+    matchSelectedRight = { idx, val };
+    tryMatch();
+  }
+}
+
+function tryMatch() {
+  if (!matchSelectedLeft || !matchSelectedRight) return;
+  // Find the correct right for the selected left
+  const pair = matchPairs.find(p => p.left === matchSelectedLeft.val);
+  const leftEl = document.getElementById('ml-' + matchSelectedLeft.idx);
+  const rightEl = document.getElementById('mr-' + matchSelectedRight.idx);
+  if (pair && pair.right === matchSelectedRight.val) {
+    leftEl.classList.add('matched'); leftEl.classList.remove('selected');
+    rightEl.classList.add('matched'); rightEl.classList.remove('selected');
+    matchMatched++;
+    addXP(5, '+5 XP');
+    document.getElementById('match-progress').style.width = (matchMatched / matchPairs.length * 100) + '%';
+    if (matchMatched === matchPairs.length) {
+      const fb = document.getElementById('match-feedback');
+      fb.className = 'feedback ok show';
+      fb.textContent = '🎉 Все пары найдены! Отлично!';
+      addXP(10, '+10 XP — Бонус');
+    }
+  } else {
+    leftEl.classList.add('wrong-flash'); rightEl.classList.add('wrong-flash');
+    setTimeout(() => { leftEl.classList.remove('wrong-flash','selected'); rightEl.classList.remove('wrong-flash','selected'); }, 400);
+  }
+  matchSelectedLeft = null; matchSelectedRight = null;
+}
+
+// ===== GAME: QUIZ =====
+const quizQuestions = [
+  { q: 'Какой элемент ОБЯЗАТЕЛЬНО должен быть во введении рендеринга?', opts:['Твоё мнение о теме','Заголовок статьи и автор','Детальное описание примеров','Личный опыт'], answer:1 },
+  { q: 'Какую фразу НЕ следует использовать при рендеринге?', opts:['The article deals with…','I personally think that…','The author starts by telling…','The aim of the article is to…'], answer:1 },
+  { q: 'Что означает "не искажать идеи автора" в рендеринге?', opts:['Использовать только цитаты','Точно передавать смысл без изменений','Добавлять примеры для ясности','Переводить текст дословно'], answer:1 },
+  { q: 'Какая фраза лучше подходит для заключения рендеринга?', opts:['The author starts by…','Further, the article goes on to say…','The message of the article is that…','The article is entitled…'], answer:2 },
+  { q: 'Что из перечисленного НЕЛЬЗЯ включать в рендеринг?', opts:['Источник публикации','Дату публикации','Новую информацию не из статьи','Главную идею автора'], answer:2 },
+  { q: 'Как правильно ввести тему статьи в рендеринге?', opts:['I will now talk about...','The article deals with the topic of...','Let me begin with...','Today we discuss...'], answer:1 },
+  { q: 'Если в статье не указан автор, что нужно сделать?', opts:['Придумать имя автора','Пропустить этот элемент','Написать "author unknown"','Не делать рендеринг'], answer:1 },
+];
+let quizIdx = 0;
+
+function initQuiz() {
+  quizIdx = 0;
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const q = quizQuestions[quizIdx];
+  document.getElementById('quiz-progress').style.width = (quizIdx / quizQuestions.length * 100) + '%';
+  document.getElementById('quiz-question').innerHTML = `Вопрос ${quizIdx+1} из ${quizQuestions.length}:<br><br>${q.q}`;
+  document.getElementById('quiz-options').innerHTML = q.opts.map((o,i) =>
+    `<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`
+  ).join('');
+  document.getElementById('quiz-feedback').className = 'feedback';
+}
+
+function answerQuiz(i) {
+  const q = quizQuestions[quizIdx];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.disabled = true);
+  const fb = document.getElementById('quiz-feedback');
+  if (i === q.answer) {
+    opts[i].classList.add('correct');
+    fb.className = 'feedback ok show';
+    fb.textContent = '✓ Верно! +10 XP';
+    addXP(10, '+10 XP');
+  } else {
+    opts[i].classList.add('wrong');
+    opts[q.answer].classList.add('correct');
+    fb.className = 'feedback no show';
+    fb.textContent = '✗ Неверно. Правильный ответ выделен зелёным.';
+  }
+  setTimeout(() => {
+    quizIdx++;
+    if (quizIdx < quizQuestions.length) renderQuiz();
+    else {
+      document.getElementById('quiz-question').textContent = '🏆 Викторина завершена!';
+      document.getElementById('quiz-options').innerHTML = `<div style="text-align:center;padding:20px;color:var(--text2)">Ты ответил(а) на все вопросы. Отличная работа!</div>`;
+      document.getElementById('quiz-feedback').className = 'feedback';
+      addXP(15, '+15 XP — Бонус за финиш');
+    }
+  }, 1800);
+}
+
+// ===== GAME: BUILD =====
+const buildCorrectOrder = [
+  { text: 'The headline of the article is "Sleep and Productivity."', correct: true },
+  { text: 'The article is written by Dr. Anna White and published in Science Daily in 2024.', correct: true },
+  { text: 'The article discusses how lack of sleep affects work performance.', correct: true },
+  { text: 'The aim of the article is to show the link between sleep and productivity.', correct: true },
+  { text: 'The author starts by telling the reader that people sleeping less than 7 hours make 30% more errors.', correct: true },
+  { text: 'Further, the article goes on to say that setting a strict sleep schedule is recommended.', correct: true },
+  { text: 'The author comes to the conclusion that better sleep leads to higher productivity.', correct: true },
+  { text: 'The message of the article is that improving sleep habits is key to better performance.', correct: true },
+];
+const buildWrong = [
+  { text: 'I personally think that sleep is very important.', correct: false },
+  { text: 'Everyone should sleep at least 9 hours — that is what I believe.', correct: false },
+  { text: 'The article was interesting and I liked it a lot.', correct: false },
+];
+let buildPlaced = [];
+
+function initBuild() {
+  buildPlaced = [];
+  const all = [...buildCorrectOrder, ...buildWrong].sort(() => Math.random() - .5);
+  const chips = document.getElementById('build-chips');
+  chips.innerHTML = all.map((item, i) =>
+    `<span class="constr-chip available" id="bchip-${i}" onclick="placeChip(${i},'${encodeURIComponent(item.text)}',${item.correct})">${item.text}</span>`
+  ).join('');
+  document.getElementById('build-area').innerHTML = '<span style="color:var(--text2);font-size:13px;opacity:.5;">Нажимай на фразы ниже, чтобы добавить их сюда...</span>';
+  document.getElementById('build-feedback').className = 'feedback';
+}
+
+function placeChip(i, encodedText, correct) {
+  const text = decodeURIComponent(encodedText);
+  const chip = document.getElementById('bchip-' + i);
+  if (!chip || chip.classList.contains('placed')) {
+    // Remove from placed
+    buildPlaced = buildPlaced.filter(p => p.i !== i);
+    chip.className = 'constr-chip available';
+    chip.onclick = () => placeChip(i, encodedText, correct);
+    renderBuildArea();
+    return;
+  }
+  buildPlaced.push({ i, text, correct });
+  chip.className = 'constr-chip placed';
+  chip.onclick = () => placeChip(i, encodedText, correct);
+  renderBuildArea();
+}
+
+function renderBuildArea() {
+  const area = document.getElementById('build-area');
+  if (buildPlaced.length === 0) {
+    area.innerHTML = '<span style="color:var(--text2);font-size:13px;opacity:.5;">Нажимай на фразы ниже, чтобы добавить их сюда...</span>';
+    return;
+  }
+  area.innerHTML = buildPlaced.map((p,i) =>
+    `<span class="constr-chip placed" style="margin:3px;" title="Нажми чтобы убрать">${i+1}. ${p.text}</span>`
+  ).join('');
+}
+
+function resetBuild() { initBuild(); }
+
+function checkBuild() {
+  const fb = document.getElementById('build-feedback');
+  const wrongs = buildPlaced.filter(p => !p.correct);
+  const correctCount = buildPlaced.filter(p => p.correct).length;
+  const missingCorrect = buildCorrectOrder.length - correctCount;
+  if (wrongs.length > 0) {
+    fb.className = 'feedback no show';
+    fb.textContent = `✗ В рендеринге ${wrongs.length} лишних предложения (своё мнение или внешняя информация). Убери их!`;
+    return;
+  }
+  if (missingCorrect > 0) {
+    fb.className = 'feedback no show';
+    fb.textContent = `✗ Не хватает ${missingCorrect} предложений. Проверь — все ли части введения, содержания и заключения на месте.`;
+    return;
+  }
+  fb.className = 'feedback ok show';
+  fb.textContent = '🎉 Идеальный рендеринг! Все части на месте, лишних предложений нет!';
+  addXP(30, '+30 XP — Мастер рендеринга!');
+}
+</script>
+</body>
+</html>
